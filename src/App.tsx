@@ -141,7 +141,7 @@ function Dashboard({ usuario, onLogout }: { usuario: UsuarioAutorizado; onLogout
       } catch {}
     }, 30000);
     return () => clearInterval(interval);
-  }, []);
+  }, [deviceMap, usuario.rol, usuario.area]);
 
   // Poll GPS points every 15s when in live mode (only when tab is visible)
   useEffect(() => {
@@ -344,7 +344,7 @@ function Dashboard({ usuario, onLogout }: { usuario: UsuarioAutorizado; onLogout
 
       {activeView === "reportes" && (
         <div className="main" style={{ overflow: "auto", flex: 1 }}>
-          <ReportesView sessions={sessions} deviceMap={deviceMap} polygons={polygons} />
+          <ReportesView sessions={sessions} deviceMap={deviceMap} polygons={polygons} areaName={usuario.area} />
         </div>
       )}
 

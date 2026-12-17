@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import type { Session, Dispositivo } from "../services/api";
 import { getMultiSessionPoints, getParadas } from "../services/api";
 import { generateExcelReport } from "../services/excelReport";
+import { generateKmzReport } from "../services/kmzReport";
 import type { PolygonData } from "../services/kmzLoader";
 import PanelRegadores from "./panel/PanelRegadores";
 import "./ReportesView.css";
@@ -9,6 +10,7 @@ import "./ReportesView.css";
 interface Props {
   sessions: Session[];
   deviceMap: Record<string, Dispositivo>;
+  areaName: string | null;
 }
 
 function haversine(lat1: number, lon1: number, lat2: number, lon2: number) {
@@ -61,7 +63,7 @@ interface RowData {
   paradaCount: number;
 }
 
-function ReportesTablas({ sessions, deviceMap }: Props) {
+function ReportesTablas({ sessions, deviceMap, areaName }: Props) {
   const [tab, setTab] = useState<Tab>("recorridos");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -69,6 +71,7 @@ function ReportesTablas({ sessions, deviceMap }: Props) {
   const [rows, setRows] = useState<RowData[]>([]);
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [exportingKmz, setExportingKmz] = useState(false);
 
   const usuarios = [...new Set(sessions.map((s) => s.usuario).filter(Boolean))] as string[];
 
@@ -148,6 +151,7 @@ function ReportesTablas({ sessions, deviceMap }: Props) {
     <div className="reportes-view">
       <div className="reportes-header">
         <h2>Reportes</h2>
+        <div className="reportes-export-actions">
         <button
           className="export-btn"
           disabled={exporting || rows.length === 0}
@@ -157,6 +161,12 @@ function ReportesTablas({ sessions, deviceMap }: Props) {
             setExporting(false);
           }}
         >{exporting ? "Generando..." : "Descargar Excel"}</button>
+        <button className="export-btn export-kmz-btn" disabled={exportingKmz || filtered.length === 0} onClick={async () => {
+          setExportingKmz(true);
+          try { await generateKmzReport(filtered, deviceMap, areaName); } catch (e: any) { alert(e?.message || e); }
+          setExportingKmz(false);
+        }}>{exportingKmz ? "Generando..." : "Descargar KMZ"}</button>
+        </div>
       </div>
 
       {/* Filtros */}
@@ -308,7 +318,7 @@ function ReportesTablas({ sessions, deviceMap }: Props) {
 }
 
 // El panel no carga nada de las tablas: cada modo monta solo lo suyo.
-export default function ReportesView({ sessions, deviceMap, polygons }: Props & { polygons: PolygonData[] }) {
+export default function ReportesView({ sessions, deviceMap, polygons, areaName }: Props & { polygons: PolygonData[] }) {
   const [modo, setModo] = useState<"panel" | "tablas">("panel");
   return (
     <div className="reportes-contenedor">
@@ -319,7 +329,7 @@ export default function ReportesView({ sessions, deviceMap, polygons }: Props & 
       {modo === "panel" ? (
         <div className="reportes-panel"><PanelRegadores polygons={polygons} /></div>
       ) : (
-        <ReportesTablas sessions={sessions} deviceMap={deviceMap} />
+        <ReportesTablas sessions={sessions} deviceMap={deviceMap} areaName={areaName} />
       )}
     </div>
   );

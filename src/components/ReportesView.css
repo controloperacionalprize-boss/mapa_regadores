@@ -17,6 +17,10 @@
   margin-bottom: 24px;
 }
 
+.reportes-export-actions { display: flex; gap: 8px; }
+.export-kmz-btn { background: #2563eb; }
+.export-kmz-btn:hover { background: #1d4ed8; }
+
 .reportes-header h2 {
   font-size: 20px;
   font-weight: 700;
